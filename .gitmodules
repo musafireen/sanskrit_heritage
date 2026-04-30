@@ -1,0 +1,9 @@
+[submodule "her_res"]
+	path = her_res
+	url = https://gitlab.inria.fr/huet/Heritage_Resources.git
+[submodule "her_plat"]
+	path = her_plat
+	url = https://gitlab.inria.fr/huet/Heritage_Platform.git
+[submodule "zen"]
+	path = zen
+	url = https://gitlab.inria.fr/huet/Zen.git

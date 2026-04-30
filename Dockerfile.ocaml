@@ -1,0 +1,21 @@
+# Dockerfile.ocaml
+FROM ocaml/opam:debian-12-ocaml-4.07
+
+USER root
+RUN apt-get update && apt-get install -y \
+        build-essential \
+        m4 \
+        curl \
+        git \
+        wget \
+        unzip \
+        ocamlbuild \
+        camlp4 \
+        pkg-config \
+        rsync \
+        python3 \
+        && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /heritage
+CMD ["bash"]
+
