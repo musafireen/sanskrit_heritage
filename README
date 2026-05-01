@@ -1,0 +1,15 @@
+If in linux, from terminal, cd to project root
+then :
+``
+chmod +x install.sh
+chmod +x run.sh
+./install.sh
+``
+
+After installing the service will automatically run.
+
+To run again, again from prject root:
+
+``
+./run.sh
+``

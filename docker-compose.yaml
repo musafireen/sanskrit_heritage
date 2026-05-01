@@ -1,37 +1,46 @@
-version: "3.8"
-
 services:
   ocaml-builder:
+    container_name: sansk-ocaml-builder-1
     build:
       context: .
       dockerfile: Dockerfile.ocaml
     working_dir: /heritage/Heritage_Platform
+    # user: "root"
+    user: "opam"
     volumes:
-      - ./zen:/heritage/Zen
+      - ./zen:/heritage/zen
       - ./her_res:/heritage/Heritage_Resources
       - ./her_plat:/heritage/Heritage_Platform
       - ./scripts:/heritage/scripts:ro
-      - ./output/site:/var/www/html/Heritage_Platform
-      - ./output/cgi-bin:/var/www/cgi-bin/Heritage_Platform
+      - ./output/site:/heritage/output/site
+      - ./output/cgi-bin:/heritage/output/cgi-bin
     environment:
-      ZENDIR: "/heritage/Zen/ML/"
-      PLATFORM: "Server"
-      TRANSLIT: "VH"
-      LEXICON: "SH"
-      DISPLAY: "roma"
+      ZENDIR: "/heritage/zen/ML/"
+      # PLATFORM: "Server"
+      PLATFORM: "Station"
+      # PLATFORM: "Computer"
+      # TRANSLIT: "VH"
+      # TRANSLIT: "RN"
+      TRANSLIT: "DN"
+      # LEXICON: "SH"
+      LEXICON: "MW"
+      # DISPLAY: "roma"
+      DISPLAY: "deva"
       SERVERHOST: "127.0.0.1"
-      SERVERPUBLICDIR: "/var/www/html/Heritage_Platform/"
+      # SERVERHOST: "her.farhan.lan"
+      SERVERPUBLICDIR: "/heritage/output/site/"
       SKTDIRURL: "/Heritage_Platform/"
-      CGIDIR: "/var/www/cgi-bin/Heritage_Platform/"
+      CGIDIR: "/heritage/output/cgi-bin/"
       CGIBINURL: "/cgi-bin/Heritage_Platform/"
-      CGIEXT: ""
+      CGIEXT: ".cgi"
       MOUSEACTION: "CLICK"
-      CAPTION: "Dockerized Sanskrit Heritage Platform"
+      CAPTION: "Mirror site Farhan"
       SKTRESOURCES: "/heritage/Heritage_Resources/"
-    command: bash /heritage/scripts/build-heritage.sh
+    command: bash /heritage/scripts/entrypoint.sh
 
   heritage-platform:
     image: httpd:2.4
+    container_name: sansk-heritage-platform-1
     ports:
       - "8081:80"
     environment:
@@ -40,6 +49,11 @@ services:
     volumes:
       - ./output/site:/usr/local/apache2/htdocs/Heritage_Platform:ro
       - ./output/cgi-bin:/usr/local/apache2/cgi-bin/Heritage_Platform:ro
-      - ./her_res:/var/www/Heritage_Resources:ro
+      # - ./output/cgi-bin:/usr/local/apache2/cgi-bin/Heritage_Platform
+      - ./httpd.conf:/usr/local/apache2/conf/httpd.conf
+      # - ./her_res:/var/www/Heritage_Resources:ro
+      - ./zen:/heritage/zen
+      - ./her_res:/heritage/Heritage_Resources
+      - ./output/site:/heritage/output/site
     depends_on:
       - ocaml-builder

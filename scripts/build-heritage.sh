@@ -2,15 +2,19 @@
 set -euo pipefail
 
 ensure_env() {
-  if [[ -z "${!1-}" ]]; then
+  if [[ "${!1+set}" != "set" ]]; then
     echo "Required environment variable $1 is not set" >&2
     exit 1
   fi
 }
 
-for var in ZENDIR PLATFORM TRANSLIT LEXICON DISPLAY SERVERHOST SERVERPUBLICDIR SKTDIRURL CGIDIR CGIBINURL CGIEXT MOUSEACTION CAPTION SKTRESOURCES; do
+for var in ZENDIR PLATFORM TRANSLIT LEXICON DISPLAY SERVERHOST SERVERPUBLICDIR SKTDIRURL CGIDIR CGIBINURL MOUSEACTION CAPTION SKTRESOURCES; do
   ensure_env "$var"
 done
+
+CGIEXT="${CGIEXT-}"
+
+eval "$(opam env)"
 
 cat <<EOF > /heritage/Heritage_Platform/SETUP/config
 ZENDIR='${ZENDIR}'
@@ -29,20 +33,24 @@ CAPTION='${CAPTION}'
 SKTRESOURCES='${SKTRESOURCES}'
 EOF
 
+mkdir -p /heritage/output/site /heritage/output/cgi-bin
+# chmod 644 /heritage/output/site 
+chmod 0777 /heritage/output/site 
+chmod 0777 /heritage/output/cgi-bin
 install -d -m 755 "${SERVERPUBLICDIR}" "${CGIDIR}" "${SKTRESOURCES}"
 
-pushd /heritage/Zen >/dev/null
-./configure
-make world.opt
-make configure
+pushd ${ZENDIR} >/dev/null
 make
 make install
 popd >/dev/null
 
 pushd /heritage/Heritage_Platform >/dev/null
+chmod +x configure
 ./configure
+make -C ML reset_caches
 make
-rsync -a SITE/ "${SERVERPUBLICDIR}"
-rsync -a cgi-bin/ "${CGIDIR}"
-chmod 755 "${CGIDIR}"/*
+sudo make install
+# rsync -a SITE/ "${SERVERPUBLICDIR}"
+# rsync -a cgi-bin/ "${CGIDIR}"
+sudo chmod 755 "${CGIDIR}"/*
 popd >/dev/null

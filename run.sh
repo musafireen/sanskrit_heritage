@@ -1,0 +1,1 @@
+docker restart sansk-heritage-platform-1
